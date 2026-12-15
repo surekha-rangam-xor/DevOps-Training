@@ -1,0 +1,82 @@
+---
+- name: Update apt package cache
+  ansible.builtin.apt:
+    update_cache: yes
+
+- name: Install Python packages
+  ansible.builtin.apt:
+    name:
+      - "{{ app_server_package }}"
+      - python3-pip
+      - python3-venv
+    state: present
+
+- name: Create application directory
+  ansible.builtin.file:
+    path: /opt/three-tier-app
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: '0755'
+
+- name: Create protected directory for database credentials
+  ansible.builtin.file:
+    path: /etc/three-tier-app
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: Deploy protected database environment file
+  ansible.builtin.template:
+    src: db.env.j2
+    dest: /etc/three-tier-app/db.env
+    owner: root
+    group: root
+    mode: '0600'
+  no_log: true
+  notify: Restart Flask application
+
+- name: Copy application file
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../app/app.py"
+    dest: /opt/three-tier-app/app.py
+    owner: ubuntu
+    group: ubuntu
+    mode: '0644'
+  notify: Restart Flask application
+
+- name: Copy requirements file
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../app/requirements.txt"
+    dest: /opt/three-tier-app/requirements.txt
+    owner: ubuntu
+    group: ubuntu
+    mode: '0644'
+  notify: Restart Flask application
+
+- name: Create Python virtual environment
+  ansible.builtin.command:
+    cmd: python3 -m venv /opt/three-tier-app/venv
+    creates: /opt/three-tier-app/venv/bin/activate
+
+- name: Install Python dependencies
+  ansible.builtin.pip:
+    requirements: /opt/three-tier-app/requirements.txt
+    virtualenv: /opt/three-tier-app/venv
+
+- name: Deploy Flask systemd service
+  ansible.builtin.template:
+    src: flask-app.service.j2
+    dest: /etc/systemd/system/flask-app.service
+    owner: root
+    group: root
+    mode: '0600'
+  notify: Restart Flask application
+
+- name: Enable and start Flask application
+  ansible.builtin.service:
+    name: flask-app
+    state: started
+    enabled: yes
+    daemon_reload: yes

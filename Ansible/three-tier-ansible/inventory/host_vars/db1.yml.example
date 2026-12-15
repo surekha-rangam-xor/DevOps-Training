@@ -1,0 +1,4 @@
+---
+server_name: db1
+server_environment: development
+app_server_private_ip: "APP_SERVER_PRIVATE_IP"

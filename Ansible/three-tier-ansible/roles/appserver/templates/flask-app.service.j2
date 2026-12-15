@@ -1,0 +1,14 @@
+[Unit]
+Description=Three Tier Flask Application
+After=network.target
+ 
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/three-tier-app
+EnvironmentFile=/etc/three-tier-app/db.env
+ExecStart=/opt/three-tier-app/venv/bin/python /opt/three-tier-app/app.py
+Restart=always
+ 
+[Install]
+WantedBy=multi-user.target

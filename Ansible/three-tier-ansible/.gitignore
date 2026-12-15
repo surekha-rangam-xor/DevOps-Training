@@ -1,0 +1,25 @@
+# AWS private keys
+*.pem
+*.key
+ 
+# Environment files and secrets
+.env
+.env.*
+*.secret
+ 
+# Ansible temporary files
+*.retry
+ 
+# Python generated files
+__pycache__/
+*.py[cod]
+ 
+# Editor and system files
+.vscode/
+.DS_Store
+ 
+# Actual AWS inventory and host details
+/inventory/hosts.ini
+/inventory/host_vars/*.yml
+/inventory/group_vars/all/db_credentials.yml
+ 

@@ -1,0 +1,6 @@
+---
+- name: Restart Flask application
+  ansible.builtin.service:
+    name: flask-app
+    state: restarted
+    daemon_reload: yes

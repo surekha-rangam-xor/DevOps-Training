@@ -1,0 +1,4 @@
+---
+db_server_package: postgresql
+db_server_port: 5432
+postgresql_version: "18"
