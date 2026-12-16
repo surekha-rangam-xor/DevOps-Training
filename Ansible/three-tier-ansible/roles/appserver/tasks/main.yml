@@ -37,22 +37,14 @@
   no_log: true
   notify: Restart Flask application
 
-- name: Copy application file
+- name: Copy complete Flask application
   ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../app/app.py"
-    dest: /opt/three-tier-app/app.py
+    src: "{{ playbook_dir }}/../app/"
+    dest: /opt/three-tier-app/
     owner: ubuntu
     group: ubuntu
     mode: '0644'
-  notify: Restart Flask application
-
-- name: Copy requirements file
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../app/requirements.txt"
-    dest: /opt/three-tier-app/requirements.txt
-    owner: ubuntu
-    group: ubuntu
-    mode: '0644'
+    directory_mode: '0755'
   notify: Restart Flask application
 
 - name: Create Python virtual environment
